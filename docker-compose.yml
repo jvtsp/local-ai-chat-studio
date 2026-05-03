@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: localgrok_backend
+    ports:
+      - "8000:8000"
+    environment:
+      # G7 é a máquina remota que roda o LM Studio
+      - LM_STUDIO_URL=http://G7:1234/v1
+      - LM_STUDIO_API_KEY=sk-lm-61eMFlzo:KrSidK3hC6cSnxlNsusa
+      - IMAGE_API_URL=http://host.docker.internal:8188
+      - SYSTEM_MONITOR_URL=http://G7:8888
+    volumes:
+      - ./backend:/app
+      - shared_images:/app/generated_images
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      - "G7:192.168.0.28"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: localgrok_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://192.168.0.22:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    restart: unless-stopped
+
+volumes:
+  shared_images:
+    driver: local
